@@ -1,9 +1,9 @@
-# Estonia Public Procurement Contracts (2024–present)
+# Estonia Public Procurement Contracts (2017–present)
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21455919.svg)](https://doi.org/10.5281/zenodo.21455919)
 
 A **living** [Frictionless Fiscal Data Package](https://specs.frictionlessdata.io/fiscal-data-package/)
-of awarded public procurement contracts in Estonia from **2024 onward**, published by
+of awarded public procurement contracts in Estonia from **2017 onward**, published by
 **[Nimistu MTÜ](https://nimistu.ee)** — an Estonian non-profit operating public-registry
 transparency infrastructure.
 
@@ -16,25 +16,26 @@ register's daily-updated data, so new awards appear continuously.
 
 | | |
 |---|---|
-| Contracts (value-disclosed) | **17,455** |
-| Contracting authorities | **1,219** |
-| Distinct suppliers | **4,332** |
-| Total disclosed value | **≈ €10.2 billion** |
-| Suppliers matched to äriregister | **16,450 (94%)** |
-| Coverage | 2024-01-01 → present (ongoing) |
+| Rows (one per awarded supplier) | **82,898** |
+| Contracting authorities | **2,762** |
+| Total disclosed value, each award counted once | **≈ €32.4 billion** |
+| Rows matched to äriregister | **76,662 (92%)** |
+| Coverage | 2017 → present (ongoing; 2017 is partial) |
 | Currency | EUR |
 | License | CC-BY-SA-4.0 |
 
-By year: 2024 — 7,263 contracts (€3.85B) · 2025 — 7,812 (€5.37B) · 2026 — 2,380 and counting.
+Figures as of 2026-12-22. Rows by year of award: 2017 - 3,275 (partial) · 2018 - 8,157 · 2019 - 9,339 ·
+2020 - 10,056 · 2021 - 10,286 · 2022 - 9,940 · 2023 - 10,414 · 2024 - 7,121 · 2025 - 7,809 · 2026 - 6,501 and counting.
 
 ## Scope
 
 - **All public buyers** — state agencies, local governments, foundations and other
   contracting authorities that publish in the Estonian procurement register.
 - **Awarded contracts only** (contract-award notices), one row per winning supplier.
-- **2024 onward** — the eForms-era feed, which carries full field coverage (procedure
-  type, number of tenders, register reference). No end date; the dataset grows as new
-  awards are published.
+- **Two eras** — from 2024 the eForms feed carries full field coverage (procedure type,
+  number of tenders, register reference). 2017–2023 comes mostly from the older TED-format
+  feed, where those columns and `source_url` are empty. The feed starts with notices published
+  in September 2017, so 2017 is partial. No end date; new awards are added as they are published.
 - **Value-disclosed only** — only awards that publish a contract value are included.
   Awards without a disclosed value are excluded here (they remain browsable on nimistu.ee).
 
@@ -42,7 +43,7 @@ By year: 2024 — 7,263 contracts (€3.85B) · 2025 — 7,812 (€5.37B) · 202
 
 1. **Estonian Public Procurement Register** (riigihangete register,
    [riigihanked.riik.ee](https://riigihanked.riik.ee)) — the authoritative source. Nimistu ingests the
-   register's open-data contract-award feed (eForms format) daily.
+   register's open-data contract-award feed (eForms format, and TED format for older years) daily.
 2. **Estonian Business Register** (äriregister, [ariregister.rik.ee](https://ariregister.rik.ee)) — each
    winning supplier's registry code is matched to its current business-register entry;
    `winner_in_ariregister` and `winner_status` carry the result.
@@ -61,7 +62,7 @@ See [`datapackage.json`](datapackage.json) for the full Table Schema. Key fields
 
 | Field | Description |
 |---|---|
-| `notice_id` | Stable contract-folder identifier (UUID) from the register |
+| `notice_id` | Contract-folder identifier (UUID) from the register; for older rows an identifier assigned by Nimistu (`ted-…`) |
 | `register_number` | Public reference number on riigihanked.riik.ee |
 | `buyer_name`, `buyer_reg_code` | Contracting authority (fiscal *payer*) |
 | `winner_name`, `winner_reg_code` | Awarded supplier (fiscal *payee*) |
@@ -85,8 +86,19 @@ See [`datapackage.json`](datapackage.json) for the full Table Schema. Key fields
 - **Foreign suppliers** — suppliers without an Estonian registry entry are unmatched
   (`winner_in_ariregister = false`); their registry code is the foreign identifier as
   published.
-- **Pre-2024** — earlier procurement (TED-format, 2017–2023) is not included here because
-  it lacks the procedure/tender/reference fields; it may be added as a separate resource.
+- **Do not sum `amount` over all rows** — when an award has several winners, the amount of
+  the award is usually repeated on each winner's row. Count each award once, for example by
+  `buyer_reg_code` + `title` + `amount`.
+- **Framework agreements** — the amount is often the maximum value of the agreement, not
+  money spent. This is why 2023 stands out: a few defence framework agreements are worth
+  hundreds of millions of euros each.
+- **Repeats in 2017–2023** — the older feed published the same award many times. Rows with the
+  same buyer, title, amount, supplier and award date are collapsed into one.
+- **Amounts are as published** — the register contains some typing errors. One contract
+  published as €7.98 billion (Rahumäe tee, Tallinn, 2022) is left out; other unusual values
+  are kept, so check them at the source.
+- **Private suppliers** — where the register gave a person's personal code as the supplier
+  code, `winner_reg_code` is empty.
 
 ## Update frequency
 
@@ -119,7 +131,7 @@ latest version:
 
 **DOI: [10.5281/zenodo.21455919](https://doi.org/10.5281/zenodo.21455919)**
 
-> Nimistu MTÜ (2026). *Estonia Public Procurement Contracts (2024–present)* [Data set].
+> Nimistu MTÜ (2026). *Estonia Public Procurement Contracts (2017–present)* [Data set].
 > Zenodo. https://doi.org/10.5281/zenodo.21455919
 
 ## Contact
@@ -128,4 +140,5 @@ Nimistu MTÜ · [info@nimistu.ee](mailto:info@nimistu.ee) · [nimistu.ee](https:
 
 ## Update history
 
+- **2026-12-22** — coverage extended back to 2017; personal codes of private suppliers removed.
 - **2026-05-25** — initial release; live coverage 2024-01-01 onward, value-disclosed.
